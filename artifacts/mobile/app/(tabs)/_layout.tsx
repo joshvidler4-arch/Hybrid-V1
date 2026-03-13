@@ -25,6 +25,14 @@ function NativeTabLayout() {
         <Icon sf={{ default: "doc.text", selected: "doc.text.fill" }} />
         <Label>Scripts</Label>
       </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="hacks">
+        <Icon sf={{ default: "bolt.fill", selected: "bolt.fill" }} />
+        <Label>Hacks</Label>
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="notes">
+        <Icon sf={{ default: "note.text", selected: "note.text" }} />
+        <Label>Notes</Label>
+      </NativeTabs.Trigger>
     </NativeTabs>
   );
 }
@@ -51,14 +59,14 @@ function ClassicTabLayout() {
         },
         tabBarBackground: () =>
           isIOS ? (
-            <BlurView
-              intensity={80}
-              tint="dark"
-              style={StyleSheet.absoluteFill}
-            />
+            <BlurView intensity={80} tint="dark" style={StyleSheet.absoluteFill} />
           ) : isWeb ? (
             <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.card }]} />
           ) : null,
+        tabBarLabelStyle: {
+          fontFamily: "Inter_500Medium",
+          fontSize: 11,
+        },
       }}
     >
       <Tabs.Screen
@@ -69,7 +77,7 @@ function ClassicTabLayout() {
             isIOS ? (
               <SymbolView name="terminal" tintColor={color} size={22} />
             ) : (
-              <Feather name="terminal" size={22} color={color} />
+              <Feather name="terminal" size={21} color={color} />
             ),
         }}
       />
@@ -81,7 +89,7 @@ function ClassicTabLayout() {
             isIOS ? (
               <SymbolView name="wrench.and.screwdriver" tintColor={color} size={22} />
             ) : (
-              <Feather name="tool" size={22} color={color} />
+              <Feather name="tool" size={21} color={color} />
             ),
         }}
       />
@@ -93,7 +101,31 @@ function ClassicTabLayout() {
             isIOS ? (
               <SymbolView name="doc.text" tintColor={color} size={22} />
             ) : (
-              <Feather name="file-text" size={22} color={color} />
+              <Feather name="file-text" size={21} color={color} />
+            ),
+        }}
+      />
+      <Tabs.Screen
+        name="hacks"
+        options={{
+          title: "Hacks",
+          tabBarIcon: ({ color }) =>
+            isIOS ? (
+              <SymbolView name="bolt.fill" tintColor={color} size={22} />
+            ) : (
+              <Feather name="zap" size={21} color={color} />
+            ),
+        }}
+      />
+      <Tabs.Screen
+        name="notes"
+        options={{
+          title: "Notes",
+          tabBarIcon: ({ color }) =>
+            isIOS ? (
+              <SymbolView name="note.text" tintColor={color} size={22} />
+            ) : (
+              <Feather name="edit-3" size={21} color={color} />
             ),
         }}
       />

@@ -14,7 +14,16 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import Colors from "@/constants/colors";
-import { SETUP_SCRIPT, KALI_TOOL_INSTALLER } from "@/constants/scriptData";
+import {
+  SETUP_SCRIPT,
+  KALI_TOOL_INSTALLER,
+  SSH_TERMIUS_SCRIPT,
+  REVERSE_SHELL_SETUP,
+  AUTO_UPDATE_SCRIPT,
+  WORDLIST_DOWNLOADER,
+  PROXYCHAINS_CONFIG,
+  PORT_FORWARD_SCRIPT,
+} from "@/constants/scriptData";
 
 const C = Colors.dark;
 
@@ -32,7 +41,7 @@ const SCRIPTS: ScriptItem[] = [
   {
     id: "setup",
     title: "Full Setup Script",
-    description: "Complete one-shot installer: Termux packages + Kali proot + launch shortcut",
+    description: "Complete installer: Termux packages + Kali proot + launch shortcut",
     icon: "download-cloud",
     color: "#39FF14",
     script: SETUP_SCRIPT,
@@ -45,6 +54,60 @@ const SCRIPTS: ScriptItem[] = [
     icon: "package",
     color: "#00BFFF",
     script: KALI_TOOL_INSTALLER,
+    tag: "Run inside Kali",
+  },
+  {
+    id: "ssh",
+    title: "SSH + Termius Setup",
+    description: "Configure SSH server in Termux so you can connect via Termius on the same network",
+    icon: "key",
+    color: "#FFD700",
+    script: SSH_TERMIUS_SCRIPT,
+    tag: "Run in Termux",
+  },
+  {
+    id: "revshell",
+    title: "Reverse Shell Listener",
+    description: "Start a netcat listener to catch incoming reverse shell connections",
+    icon: "radio",
+    color: "#FF6B6B",
+    script: REVERSE_SHELL_SETUP,
+    tag: "Run inside Kali",
+  },
+  {
+    id: "wordlists",
+    title: "Wordlist Downloader",
+    description: "Download and extract rockyou.txt and SecLists",
+    icon: "database",
+    color: "#9B59B6",
+    script: WORDLIST_DOWNLOADER,
+    tag: "Run inside Kali",
+  },
+  {
+    id: "proxychains",
+    title: "ProxyChains Config",
+    description: "Configure ProxyChains for routing traffic anonymously via Tor or SOCKS proxy",
+    icon: "shield",
+    color: "#FF8C00",
+    script: PROXYCHAINS_CONFIG,
+    tag: "Run inside Kali",
+  },
+  {
+    id: "portforward",
+    title: "SSH Port Forwarding",
+    description: "SSH tunneling examples: local, remote, and dynamic SOCKS proxy",
+    icon: "git-merge",
+    color: "#20C997",
+    script: PORT_FORWARD_SCRIPT,
+    tag: "Run in Termux",
+  },
+  {
+    id: "update",
+    title: "Auto-Update Kali",
+    description: "Update all installed Kali packages and pip tools",
+    icon: "refresh-cw",
+    color: "#4A90E2",
+    script: AUTO_UPDATE_SCRIPT,
     tag: "Run inside Kali",
   },
 ];
@@ -62,22 +125,24 @@ function ScriptCard({ item }: { item: ScriptItem }) {
   };
 
   const handleView = () => {
-    if (Platform.OS !== "web") {
-      Haptics.selectionAsync();
-    }
+    if (Platform.OS !== "web") Haptics.selectionAsync();
     router.push({ pathname: "/script", params: { id: item.id } });
   };
 
+  const preview = item.script
+    .split("\n")
+    .filter((l) => l.trim() && !l.startsWith("#"))
+    .slice(0, 3)
+    .join("\n");
+
   return (
-    <View style={[styles.card, { borderColor: C.border }]}>
+    <View style={styles.card}>
       <View style={styles.cardTop}>
         <View style={[styles.iconBox, { backgroundColor: item.color + "15" }]}>
-          <Feather name={item.icon as any} size={22} color={item.color} />
+          <Feather name={item.icon as any} size={20} color={item.color} />
         </View>
-        <View style={styles.cardMeta}>
-          <View style={[styles.tag, { backgroundColor: item.color + "15" }]}>
-            <Text style={[styles.tagText, { color: item.color }]}>{item.tag}</Text>
-          </View>
+        <View style={[styles.tag, { backgroundColor: item.color + "15" }]}>
+          <Text style={[styles.tagText, { color: item.color }]}>{item.tag}</Text>
         </View>
       </View>
 
@@ -86,10 +151,9 @@ function ScriptCard({ item }: { item: ScriptItem }) {
         <Text style={styles.cardDesc}>{item.description}</Text>
       </View>
 
-      {/* Preview */}
       <View style={styles.preview}>
         <Text style={styles.previewText} numberOfLines={3}>
-          {item.script.split("\n").slice(0, 5).join("\n")}
+          {preview || item.script.split("\n").slice(0, 3).join("\n")}
         </Text>
         <View style={styles.previewFade} />
       </View>
@@ -106,8 +170,10 @@ function ScriptCard({ item }: { item: ScriptItem }) {
           onPress={handleCopy}
           style={({ pressed }) => [
             styles.btnPrimary,
-            { backgroundColor: copied ? C.tintDim + "30" : item.color + "20" },
-            { borderColor: copied ? C.tint : item.color + "40" },
+            {
+              backgroundColor: copied ? C.highlight : item.color + "20",
+              borderColor: copied ? C.tint + "40" : item.color + "40",
+            },
             pressed && { opacity: 0.8 },
           ]}
         >
@@ -129,23 +195,22 @@ export default function ScriptsScreen() {
   return (
     <View style={styles.bg}>
       <ScrollView
-        contentContainerStyle={[
-          styles.content,
-          { paddingTop: topPad + 20, paddingBottom: bottomPad },
-        ]}
+        contentContainerStyle={[styles.content, { paddingTop: topPad + 20, paddingBottom: bottomPad }]}
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.header}>
           <Text style={styles.title}>Scripts</Text>
           <Text style={styles.subtitle}>
-            Ready-to-run bash scripts. Copy and paste into Termux or your SSH client.
+            {SCRIPTS.length} ready-to-run bash scripts. Tap copy then paste into Termux or Termius.
           </Text>
         </View>
 
         <View style={styles.infoBox}>
-          <Feather name="terminal" size={14} color={C.tint} />
+          <Feather name="info" size={14} color={C.tint} />
           <Text style={styles.infoText}>
-            These scripts automate the full installation. Save them as <Text style={styles.mono}>.sh</Text> files or paste directly into Termux.
+            Save any script as a <Text style={styles.mono}>.sh</Text> file with{" "}
+            <Text style={styles.mono}>nano script.sh</Text>, paste, then{" "}
+            <Text style={styles.mono}>bash script.sh</Text>
           </Text>
         </View>
 
@@ -158,17 +223,9 @@ export default function ScriptsScreen() {
 }
 
 const styles = StyleSheet.create({
-  bg: {
-    flex: 1,
-    backgroundColor: C.background,
-  },
-  content: {
-    paddingHorizontal: 16,
-    gap: 16,
-  },
-  header: {
-    gap: 6,
-  },
+  bg: { flex: 1, backgroundColor: C.background },
+  content: { paddingHorizontal: 16, gap: 14 },
+  header: { gap: 6 },
   title: {
     fontFamily: "Inter_700Bold",
     fontSize: 26,
@@ -201,45 +258,35 @@ const styles = StyleSheet.create({
   mono: {
     fontFamily: Platform.select({ ios: "Menlo", android: "monospace", default: "monospace" }),
     color: C.tint,
+    fontSize: 12,
   },
   card: {
     backgroundColor: C.card,
     borderRadius: 14,
     borderWidth: 1,
+    borderColor: C.border,
     overflow: "hidden",
-    gap: 0,
   },
   cardTop: {
     flexDirection: "row",
     justifyContent: "space-between",
-    alignItems: "flex-start",
-    padding: 16,
-    paddingBottom: 12,
+    alignItems: "center",
+    padding: 14,
+    paddingBottom: 10,
   },
   iconBox: {
-    width: 44,
-    height: 44,
+    width: 40,
+    height: 40,
     borderRadius: 10,
     alignItems: "center",
     justifyContent: "center",
   },
-  cardMeta: {},
-  tag: {
-    borderRadius: 6,
-    paddingHorizontal: 9,
-    paddingVertical: 4,
-  },
-  tagText: {
-    fontFamily: "Inter_600SemiBold",
-    fontSize: 11,
-  },
-  cardBody: {
-    paddingHorizontal: 16,
-    gap: 4,
-  },
+  tag: { borderRadius: 6, paddingHorizontal: 9, paddingVertical: 4 },
+  tagText: { fontFamily: "Inter_600SemiBold", fontSize: 11 },
+  cardBody: { paddingHorizontal: 14, gap: 3, paddingBottom: 10 },
   cardTitle: {
     fontFamily: "Inter_600SemiBold",
-    fontSize: 17,
+    fontSize: 16,
     color: C.text,
   },
   cardDesc: {
@@ -249,14 +296,14 @@ const styles = StyleSheet.create({
     lineHeight: 19,
   },
   preview: {
-    margin: 16,
+    marginHorizontal: 14,
     marginBottom: 12,
     backgroundColor: C.codeBlock,
     borderRadius: 8,
     borderWidth: 1,
     borderColor: C.codeBorder,
-    padding: 12,
-    height: 78,
+    padding: 10,
+    height: 70,
     overflow: "hidden",
   },
   previewText: {
@@ -270,15 +317,15 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    height: 30,
+    height: 24,
     backgroundColor: C.codeBlock,
     opacity: 0.95,
   },
   actions: {
     flexDirection: "row",
-    gap: 10,
-    paddingHorizontal: 16,
-    paddingBottom: 16,
+    gap: 8,
+    paddingHorizontal: 14,
+    paddingBottom: 14,
   },
   btnOutline: {
     flex: 1,
@@ -289,7 +336,7 @@ const styles = StyleSheet.create({
     borderRadius: 9,
     borderWidth: 1,
     borderColor: C.tint + "30",
-    paddingVertical: 11,
+    paddingVertical: 10,
     backgroundColor: C.highlight,
   },
   btnOutlineText: {
@@ -305,7 +352,7 @@ const styles = StyleSheet.create({
     gap: 6,
     borderRadius: 9,
     borderWidth: 1,
-    paddingVertical: 11,
+    paddingVertical: 10,
   },
   btnPrimaryText: {
     fontFamily: "Inter_600SemiBold",

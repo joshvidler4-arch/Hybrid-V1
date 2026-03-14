@@ -11,19 +11,12 @@
     "splash": {
       "image": "./assets/images/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#0A0E0A"
+      "backgroundColor": "#ffffff"
     },
     "ios": {
       "supportsTablet": false
     },
-    "android": {
-      "package": "com.nethunter.noroot",
-      "versionCode": 1,
-      "adaptiveIcon": {
-        "foregroundImage": "./assets/images/icon.png",
-        "backgroundColor": "#0A0E0A"
-      }
-    },
+    "android": {},
     "web": {
       "favicon": "./assets/images/icon.png"
     },
@@ -35,8 +28,7 @@
         }
       ],
       "expo-font",
-      "expo-web-browser",
-      "./modules/expo-shizuku/plugin/src/index.js"
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": true,

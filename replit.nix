@@ -1,0 +1,34 @@
+{pkgs}: {
+  deps = [
+    pkgs.perl532Packages.TextWrapI18N
+    pkgs.stripe-cli
+    pkgs.rPackages.ipr
+    pkgs.k2pdfopt
+    pkgs.python38Packages.qiskit-ibmq-provider
+    pkgs.haskellPackages.uuid-le
+    pkgs.quicklispPackagesSBCL.fiveam
+    pkgs.rustc
+    pkgs.elastix
+    pkgs.rPackages.LDRTools
+    pkgs.perl534Packages.CommonSense
+    pkgs.linuxPackages_4_19.x86_energy_perf_policy
+    pkgs.emacs27Packages.evil-visual-mark-mode
+    pkgs.postgresql13Packages.tds_fdw
+    pkgs.haskellPackages.nonemptymap
+    pkgs.linuxPackages-libre.mwprocapture
+    pkgs.haskellPackages.gen-passwd
+    pkgs.rPackages.Rvmmin
+    pkgs.rPackages.gamlss_data
+    pkgs.rPackages.d3Network
+    pkgs.rPackages.dotwhisker
+    pkgs.rPackages.annotatr
+    pkgs.libint
+    pkgs.haskellPackages.network-data
+    pkgs.emacs27Packages.json-navigator
+    pkgs.sutils
+    pkgs.vimPlugins.vim-dadbod-completion
+    pkgs.python39Packages.pysma
+    pkgs.rPackages.bfw
+    pkgs.rPackages.adnuts
+  ];
+}

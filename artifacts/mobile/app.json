@@ -35,7 +35,8 @@
         }
       ],
       "expo-font",
-      "expo-web-browser"
+      "expo-web-browser",
+      "./modules/expo-shizuku/plugin/src/index.js"
     ],
     "experiments": {
       "typedRoutes": true,

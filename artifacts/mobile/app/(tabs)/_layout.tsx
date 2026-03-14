@@ -29,6 +29,10 @@ function NativeTabLayout() {
         <Icon sf={{ default: "bolt.fill", selected: "bolt.fill" }} />
         <Label>Hacks</Label>
       </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="shell">
+        <Icon sf={{ default: "apple.terminal", selected: "apple.terminal.fill" }} />
+        <Label>Shell</Label>
+      </NativeTabs.Trigger>
       <NativeTabs.Trigger name="notes">
         <Icon sf={{ default: "note.text", selected: "note.text" }} />
         <Label>Notes</Label>
@@ -114,6 +118,18 @@ function ClassicTabLayout() {
               <SymbolView name="bolt.fill" tintColor={color} size={22} />
             ) : (
               <Feather name="zap" size={21} color={color} />
+            ),
+        }}
+      />
+      <Tabs.Screen
+        name="shell"
+        options={{
+          title: "Shell",
+          tabBarIcon: ({ color }) =>
+            isIOS ? (
+              <SymbolView name="apple.terminal" tintColor={color} size={22} />
+            ) : (
+              <Feather name="terminal" size={21} color={color} />
             ),
         }}
       />
